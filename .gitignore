@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+# Emulador local y APKs compilados (el APK se publica como Release)
+.emu/
+*.apk
+*.jks
+*.keystore

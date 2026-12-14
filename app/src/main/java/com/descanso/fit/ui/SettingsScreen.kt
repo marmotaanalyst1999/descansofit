@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -104,6 +105,20 @@ fun SettingsScreen(modifier: Modifier, onTutorial: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()) { Text("Probar aviso en el reloj") }
             Text("Mi Fitness a veces solo reenvía avisos con la pantalla del móvil apagada; revisa esa opción si no llega.",
                 color = Color.Gray, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Borrar el aviso = empezar serie", fontWeight = FontWeight.Bold)
+                    Text("Al borrar «¡A la serie!» en el reloj (o en el móvil) se para el descanso, sin tocar el móvil.",
+                        color = Color.Gray, fontSize = 13.sp)
+                }
+                Switch(checked = st.dismissStartsSet, onCheckedChange = { v ->
+                    Store.update { it.copy(settings = it.settings.copy(dismissStartsSet = v)) }
+                })
+            }
+            Text("Cómo probarlo: empieza un descanso corto, espera al aviso y bórralo en el reloj. Si funciona, " +
+                "en la pantalla Entrenar verás «⌚ Descanso terminado al borrar el aviso». Depende de que Mi Fitness " +
+                "sincronice el borrado con el móvil.", color = Color.Gray, fontSize = 13.sp)
         }
 
         Section("Pulso y pasos (Health Connect)") {

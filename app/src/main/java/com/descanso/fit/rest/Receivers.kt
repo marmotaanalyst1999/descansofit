@@ -26,7 +26,7 @@ class AlertReceiver : BroadcastReceiver() {
         when (intent.getStringExtra("kind")) {
             RestEngine.KIND_PRE -> Notifs.postPreWarn(ctx, rest.targetSec - elapsed)
             RestEngine.KIND_DUE -> {
-                Notifs.postAlert(ctx, 0, "¡A la serie! 💪", "Descanso de ${Notifs.fmt(rest.targetSec)} cumplido · ${rest.exercise}")
+                Notifs.postAlert(ctx, 0, "¡A la serie! 💪", "Descanso de ${Notifs.fmt(rest.targetSec)} cumplido · ${rest.exercise}", rest.startedAt)
                 RestEngine.scheduleRepeat(ctx, rest.startedAt)
             }
             RestEngine.KIND_REPEAT -> {
@@ -34,10 +34,10 @@ class AlertReceiver : BroadcastReceiver() {
                 val n = (elapsed - rest.targetSec) / st.repeatSec.coerceAtLeast(1) + 1
                 if (elapsed >= st.maxRestSec) {
                     Notifs.postAlert(ctx, n, "⚠ Te has pasado: ${Notifs.fmt(elapsed)}",
-                        "Límite ${Notifs.fmt(st.maxRestSec)}. ¡Vuelve ya a ${rest.exercise}!")
+                        "Límite ${Notifs.fmt(st.maxRestSec)}. ¡Vuelve ya a ${rest.exercise}!", rest.startedAt)
                 } else {
                     Notifs.postAlert(ctx, n, "Sigues descansando: ${Notifs.fmt(elapsed)}",
-                        "Objetivo era ${Notifs.fmt(rest.targetSec)} · ${rest.exercise}")
+                        "Objetivo era ${Notifs.fmt(rest.targetSec)} · ${rest.exercise}", rest.startedAt)
                 }
                 RestEngine.scheduleRepeat(ctx, rest.startedAt)
             }
@@ -53,12 +53,21 @@ class ActionReceiver : BroadcastReceiver() {
             // Repite peso/reps de la última serie. Sin ejercicio elegido no hace nada.
             SET_DONE -> if (Store.current.active?.currentExercise != null) RestEngine.setDone(ctx, null, null)
             END_REST -> RestEngine.endRest(ctx)
+            // Has borrado el aviso (en el reloj o en el móvil): cuenta como empezar la serie,
+            // solo si es el aviso del descanso que sigue en curso.
+            DISMISSED -> {
+                val rest = Store.current.active?.activeRest ?: return
+                if (!Store.current.settings.dismissStartsSet) return
+                if (intent.getLongExtra("token", -1) != rest.startedAt) return
+                RestEngine.endRest(ctx, byDismiss = true)
+            }
         }
     }
 
     companion object {
         const val SET_DONE = "com.descanso.fit.SET_DONE"
         const val END_REST = "com.descanso.fit.END_REST"
+        const val DISMISSED = "com.descanso.fit.ALERT_DISMISSED"
     }
 }
 

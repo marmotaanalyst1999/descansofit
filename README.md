@@ -6,6 +6,7 @@ App de Android que controla los **descansos entre series** en el gimnasio y te a
 
 - **Temporizador de descanso en segundo plano**: aviso previo, aviso al cumplirse el descanso y avisos repetidos (cada 30 s por defecto) hasta que vuelves a la serie. A partir del límite (3 min por defecto) el aviso cambia a «te has pasado».
 - **Aviso en el reloj**: las notificaciones se reenvían al Redmi Watch con Mi Fitness, y el reloj vibra.
+- **Borrar el aviso en el reloj = empezar serie**: si Mi Fitness sincroniza el borrado con el móvil, al borrar «¡A la serie!» en el reloj se para el descanso sin tocar el móvil. Se puede desactivar en Ajustes.
 - **Botones en la notificación**: «Serie hecha → descansar» y «Empezar serie», sin abrir la app.
 - **Flujo guiado**: Ejercicio → Serie → Descanso, con botones −/+ para peso y repeticiones, y ±tiempo de descanso.
 - **Rutinas** con descanso objetivo por ejercicio.

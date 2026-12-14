@@ -110,7 +110,11 @@ object Notifs {
      * Aviso fuerte. Cada aviso usa un id nuevo (y se borra el anterior) para que Mi Fitness
      * lo trate como notificación nueva y la reenvíe al reloj cada vez.
      */
-    fun postAlert(ctx: Context, n: Int, title: String, text: String) {
+    /**
+     * @param restToken inicio del descanso al que pertenece el aviso. Si no es null, borrar el aviso
+     * (en el móvil o en el reloj, que Mi Fitness sincroniza) termina ese descanso.
+     */
+    fun postAlert(ctx: Context, n: Int, title: String, text: String, restToken: Long? = null) {
         val nm = NotificationManagerCompat.from(ctx)
         cancelAlerts(ctx)
         val notif = NotificationCompat.Builder(ctx, CH_ALERT)
@@ -123,6 +127,14 @@ object Notifs {
             .setAutoCancel(true)
             .setContentIntent(openApp(ctx))
             .addAction(0, "▶ Empezar serie", action(ctx, ActionReceiver.END_REST, 3))
+            .apply {
+                if (restToken != null) setDeleteIntent(PendingIntent.getBroadcast(
+                    ctx, 4,
+                    Intent(ctx, ActionReceiver::class.java).setAction(ActionReceiver.DISMISSED)
+                        .putExtra("token", restToken),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                ))
+            }
             .build()
         try { nm.notify(ALERT_BASE_ID + (n % 50), notif) } catch (_: SecurityException) {}
         vibrate(ctx)

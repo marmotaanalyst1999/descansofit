@@ -166,7 +166,7 @@ private fun ActiveSession(modifier: Modifier, s: Session, data: AppData, onHelp:
             Spacer(Modifier.height(12.dp))
             when (phase) {
                 0 -> ExercisePicker(s, data, canCancel = s.currentExercise != null, onDone = { picking = false })
-                1 -> SetCard(s, st, onChange = { picking = true })
+                1 -> SetCard(s, st, now, onChange = { picking = true })
                 else -> RestCard(rest!!, s, st, now)
             }
             Spacer(Modifier.height(20.dp))
@@ -287,7 +287,7 @@ private fun ExercisePicker(s: Session, data: AppData, canCancel: Boolean, onDone
 
 // ---------- Paso 2: serie ----------
 @Composable
-private fun SetCard(s: Session, st: Settings, onChange: () -> Unit) {
+private fun SetCard(s: Session, st: Settings, now: Long, onChange: () -> Unit) {
     val ctx = LocalContext.current
     val ex = s.currentExercise ?: return
     val doneSets = s.sets.count { it.exercise == ex }
@@ -298,6 +298,14 @@ private fun SetCard(s: Session, st: Settings, onChange: () -> Unit) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
+            val lastRest = s.rests.lastOrNull()
+            if (lastRest != null && lastRest.byDismiss && now - lastRest.endedAt < 90_000) {
+                Text("⌚ Descanso terminado al borrar el aviso (${fmt(lastRest.durationSec)})",
+                    color = Ok, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        .background(Ok.copy(alpha = 0.12f)).padding(10.dp))
+                Spacer(Modifier.height(10.dp))
+            }
             StepTitle(2, "Haz tu serie ahora", "Cuando la termines, apunta peso y reps y pulsa el botón naranja.")
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {

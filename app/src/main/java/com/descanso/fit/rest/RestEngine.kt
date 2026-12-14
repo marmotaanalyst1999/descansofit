@@ -83,13 +83,13 @@ object RestEngine {
     }
 
     /** Termina el descanso: empiezas la siguiente serie. */
-    fun endRest(ctx: Context) {
+    fun endRest(ctx: Context, byDismiss: Boolean = false) {
         val now = System.currentTimeMillis()
         Store.update { d ->
             val s = d.active ?: return@update d
             val r = s.activeRest ?: return@update d
             d.copy(active = s.copy(activeRest = null,
-                rests = s.rests + RestEntry(r.exercise, r.startedAt, now, r.targetSec)))
+                rests = s.rests + RestEntry(r.exercise, r.startedAt, now, r.targetSec, byDismiss)))
         }
         cancelAlarms(ctx)
         Notifs.cancelAlerts(ctx)

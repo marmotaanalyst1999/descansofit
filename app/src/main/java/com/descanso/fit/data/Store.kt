@@ -23,6 +23,8 @@ data class RestEntry(
     val startedAt: Long,
     val endedAt: Long,
     val targetSec: Int,
+    /** Terminado al borrar el aviso (en el reloj o en el móvil) en vez de con el botón. */
+    val byDismiss: Boolean = false,
 ) {
     val durationSec: Int get() = ((endedAt - startedAt) / 1000).toInt()
 }
@@ -58,6 +60,8 @@ data class Settings(
     val repeatSec: Int = 30,
     /** Aviso previo antes de que acabe el descanso (0 = desactivado). */
     val preWarnSec: Int = 10,
+    /** Borrar el aviso "¡A la serie!" (en el reloj o el móvil) cuenta como empezar la serie. */
+    val dismissStartsSet: Boolean = true,
     /** Ya se ha visto el tutorial de inicio. */
     val onboardingDone: Boolean = false,
 )
@@ -121,6 +125,7 @@ object Store {
             put("maxRestSec", d.settings.maxRestSec)
             put("repeatSec", d.settings.repeatSec)
             put("preWarnSec", d.settings.preWarnSec)
+            put("dismissStartsSet", d.settings.dismissStartsSet)
             put("onboardingDone", d.settings.onboardingDone)
         })
         put("routines", JSONArray(d.routines.map { r ->
@@ -144,7 +149,7 @@ object Store {
         }))
         put("rests", JSONArray(s.rests.map {
             JSONObject().put("exercise", it.exercise).put("startedAt", it.startedAt)
-                .put("endedAt", it.endedAt).put("targetSec", it.targetSec)
+                .put("endedAt", it.endedAt).put("targetSec", it.targetSec).put("byDismiss", it.byDismiss)
         }))
         s.activeRest?.let {
             put("activeRest", JSONObject().put("exercise", it.exercise)
@@ -161,6 +166,7 @@ object Store {
                 st.optInt("maxRestSec", def.maxRestSec),
                 st.optInt("repeatSec", def.repeatSec),
                 st.optInt("preWarnSec", def.preWarnSec),
+                st.optBoolean("dismissStartsSet", true),
                 st.optBoolean("onboardingDone", false),
             ),
             routines = o.optJSONArray("routines").objs().map {
@@ -184,7 +190,8 @@ object Store {
             SetEntry(it.getString("exercise"), it.getDouble("weight"), it.getInt("reps"), it.getLong("at"))
         },
         rests = o.optJSONArray("rests").objs().map {
-            RestEntry(it.getString("exercise"), it.getLong("startedAt"), it.getLong("endedAt"), it.getInt("targetSec"))
+            RestEntry(it.getString("exercise"), it.getLong("startedAt"), it.getLong("endedAt"), it.getInt("targetSec"),
+                it.optBoolean("byDismiss", false))
         },
         activeRest = o.optJSONObject("activeRest")?.let {
             ActiveRest(it.getString("exercise"), it.getLong("startedAt"), it.getInt("targetSec"))

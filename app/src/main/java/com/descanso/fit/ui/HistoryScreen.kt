@@ -134,7 +134,7 @@ private fun SessionDetail(s: Session, limit: Int, onDismiss: () -> Unit, onDelet
                         Text(sets.joinToString("  ·  ") { "${fmtW(it.weight)}×${it.reps}" })
                         val rests = s.rests.filter { it.exercise == ex }
                         if (rests.isNotEmpty()) Text(
-                            "Descansos: " + rests.joinToString(" ") { fmt(it.durationSec) },
+                            "Descansos: " + rests.joinToString(" ") { fmt(it.durationSec) + if (it.byDismiss) "⌚" else "" },
                             color = if (rests.any { it.durationSec > limit }) Bad else Color.Gray, fontSize = 13.sp
                         )
                     }
